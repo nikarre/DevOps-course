@@ -49,3 +49,32 @@
 **Обычные команды выполняются из корня вашей копии репозитория.** Команды внутри Linux-контейнера явно отмечены. Не устанавливайте ПО на компьютеры кабинета самостоятельно. Если Docker недоступен, сообщите преподавателю.
 
 Преподавателю: [подготовка кабинета](teacher/PREFLIGHT.md), [план курса](teacher/PROGRAM_MAP.md), [отчёт о проверке](teacher/VALIDATION.md).
+
+
+## Мой результат
+
+Перед запуском нужны Docker и Compose.
+
+```bash
+docker build -f lab/Dockerfile -t devops-student:v1 lab
+docker build -f docker/ansible.Dockerfile -t devops-course-ansible:base .
+docker compose -f compose.student.yaml --profile monitoring up -d
+docker compose run --rm ansible banner.yml
+```
+
+Сервис: http://localhost:8080. Prometheus: http://localhost:9090/targets.
+Grafana: http://localhost:3000, источник Workshop Prometheus. Импорт панели из
+[evidence/K4-02-dashboard.json](evidence/K4-02-dashboard.json).
+
+Проверка всего сценария на изолированном CI: `python3 scripts/kt4_check.py`.
+Этот скрипт создаёт заявки, останавливает и восстанавливает api, поэтому его
+нужно запускать только на учебном стенде, не в рабочем окружении.
+
+Исходники → тесты → образ → сервис → метрики и логи → восстановление.
+[Student CI](https://github.com/nikarre/DevOps-course/actions/workflows/student-ci.yml) ·
+[KT4 checks](https://github.com/nikarre/DevOps-course/actions/workflows/kt4-check.yml).
+
+Отчёты: [K4-01](evidence/K4-01.md), [K4-02](evidence/K4-02.md),
+[K4-03](evidence/K4-03.md), [K4-04](evidence/K4-04.md), [K4-05](evidence/K4-05.md).
+
+Остановить учебный стек: `docker compose -f compose.student.yaml --profile monitoring down`.
