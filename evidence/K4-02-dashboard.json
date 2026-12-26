@@ -1,0 +1,74 @@
+{
+  "id": 2118228776517632,
+  "panels": [
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "workshop-prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "id": 1,
+      "targets": [
+        {
+          "expr": "devops_http_requests_total{role=\"web\",status=\"200\"}",
+          "legendFormat": "200",
+          "refId": "A"
+        }
+      ],
+      "title": "Запросы web со статусом 200",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "workshop-prometheus"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 8
+      },
+      "id": 2,
+      "targets": [
+        {
+          "expr": "rate(devops_http_requests_total{role=\"web\",status=\"200\"}[1m])",
+          "legendFormat": "200/s",
+          "refId": "A"
+        }
+      ],
+      "title": "Скорость успешных запросов web",
+      "type": "timeseries"
+    }
+  ],
+  "refresh": "5s",
+  "schemaVersion": 39,
+  "tags": [
+    "workshop"
+  ],
+  "time": {
+    "from": "now-15m",
+    "to": "now"
+  },
+  "timezone": "browser",
+  "title": "Мастерская — HTTP-запросы",
+  "uid": "kt4-workshop",
+  "version": 1
+}

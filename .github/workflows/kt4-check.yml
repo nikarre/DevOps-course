@@ -1,0 +1,37 @@
+name: KT4 monitoring and Ansible
+on:
+  push:
+    branches: [kt4]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  workshop:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Build student image and Ansible image
+        run: |
+          docker build -f lab/Dockerfile -t devops-student:v1 lab
+          docker build -f docker/ansible.Dockerfile -t devops-course-ansible:base .
+          docker compose -f compose.student.yaml config --quiet
+      - name: Browser dependency
+        run: python3 -m pip install playwright || true
+      - name: Check K4-01 to K4-04
+        run: python3 -u scripts/kt4_check.py
+      - if: always()
+        name: Save evidence from this run
+        uses: actions/upload-artifact@v4
+        with:
+          name: kt4-evidence
+          path: kt4-run/
+          if-no-files-found: warn
+      - if: always()
+        name: Last container logs
+        run: docker compose -f compose.student.yaml --profile monitoring logs --tail=30
+      - if: always()
+        name: Stop this run's isolated stack
+        run: docker compose -f compose.student.yaml --profile monitoring down
