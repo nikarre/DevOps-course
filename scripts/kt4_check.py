@@ -120,6 +120,8 @@ def k402():
     assert float(end[0]["value"][1]) > float(start[0]["value"][1])
     assert float(rate[0]["value"][1]) > 0
     dashboard = json.loads(Path("evidence/K4-02-dashboard.json").read_text())
+    dashboard.pop("id", None)
+    dashboard["version"] = 0
     status, saved = http(GRAF + "/api/dashboards/db", {"dashboard": dashboard, "overwrite": True})
     assert status == 200, (status, saved)
     exported = get(GRAF + "/api/dashboards/uid/kt4-workshop")["dashboard"]
@@ -137,7 +139,7 @@ def k403():
     before = get(WEB + "/api/banner")
     assert "250101" in before["message"]
     revised = "ФЭ-9.24.1, 250101: проверка обновления"
-    change = dc("run", "--rm", "ansible", "banner.yml", "-e", "workshop_message=" + revised, base=True)
+    change = dc("run", "--rm", "ansible", "banner.yml", "-e", json.dumps({"workshop_message": revised}, ensure_ascii=False), base=True)
     after = get(WEB + "/api/banner")
     assert after["message"] == revised
     restore = dc("run", "--rm", "ansible", "banner.yml", base=True)
